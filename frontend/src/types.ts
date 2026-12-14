@@ -22,6 +22,14 @@ export interface Project {
   sort_order: number;
 }
 
+export interface Experience {
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  bullets: string[];
+}
+
 export interface SkillGroup {
   category: string;
   items: string[];

@@ -33,6 +33,18 @@ class ProjectOut(ProjectIn):
     id: int
 
 
+class ExperienceItem(BaseModel):
+    role: str
+    company: str = ""
+    location: str = ""
+    period: str = ""
+    bullets: list[str] = Field(default_factory=list)
+
+
+class ExperienceIn(BaseModel):
+    items: list[ExperienceItem] = Field(default_factory=list)
+
+
 class SkillGroup(BaseModel):
     category: str
     items: list[str] = Field(default_factory=list)

@@ -65,11 +65,17 @@ ADMIN_KEY='your-strong-key-here' docker compose up --build
 ## API
 
 Public (no key): `GET /api/health`, `GET /api/profile`,
-`GET /api/projects`, `GET /api/skills`.
+`GET /api/projects`, `GET /api/skills`, `GET /api/experience`.
 
 Admin (header `X-Admin-Key: <key>`, wrong/missing key → 401):
 `PUT /api/profile`, `POST /api/projects`, `PUT /api/projects/{id}`,
-`DELETE /api/projects/{id}`, `PUT /api/skills`.
+`DELETE /api/projects/{id}`, `PUT /api/skills`, `PUT /api/experience`.
+
+## Resume PDF
+
+The resume is served from `frontend/public/Gautam_Keshri_Resume.pdf` and linked
+from the nav, hero and contact sections. To update it, replace that file
+(keep the name) and rebuild / redeploy the frontend.
 
 ## Admin key — read this
 

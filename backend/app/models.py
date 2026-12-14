@@ -46,6 +46,29 @@ class Project(Base):
         self.stack_json = json.dumps(list(value or []))
 
 
+class Experience(Base):
+    __tablename__ = "experience"
+
+    id = Column(Integer, primary_key=True, index=True)
+    role = Column(String, nullable=False)
+    company = Column(String, default="")
+    location = Column(String, default="")
+    period = Column(String, default="")  # e.g. "Nov 2026 - Present"
+    bullets_json = Column(Text, default="[]")
+    sort_order = Column(Integer, default=0)
+
+    @property
+    def bullets(self):
+        try:
+            return json.loads(self.bullets_json or "[]")
+        except json.JSONDecodeError:
+            return []
+
+    @bullets.setter
+    def bullets(self, value):
+        self.bullets_json = json.dumps(list(value or []))
+
+
 class Skill(Base):
     __tablename__ = "skills"
 
