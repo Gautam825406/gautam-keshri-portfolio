@@ -1,8 +1,5 @@
 node_modules/
-.venv/
-__pycache__/
-*.db
-.env
 dist/
 *.log
 *.tsbuildinfo
+.env

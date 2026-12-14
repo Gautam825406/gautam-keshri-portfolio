@@ -1,0 +1,264 @@
+{
+ "profile": {
+  "name": "Gautam Keshri",
+  "title": "Generative AI Engineer | AI Engineer",
+  "summary": "AI/ML Intern at Physics Wallah, Bengaluru, and B.Sc. (Hons.) Data Science and AI at IIT Guwahati (graduating June 2027). Builds and evaluates production AI systems — multi-agent LangGraph workflows, citation-grounded RAG and text-to-SQL agents on FastAPI — with measured LLM evaluations, guardrails, abstention on weak evidence, automated tests and live deployments. Seeking full-time AI Engineer / Generative AI Engineer roles.",
+  "email": "keshrigautam825406@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/gautam-keshri/",
+  "github": "https://github.com/Gautam825406",
+  "location": "Bengaluru, India",
+  "education": "B.Sc. (Hons.) Data Science and Artificial Intelligence, IIT Guwahati, expected June 2027, CGPA 7.62/10",
+  "certification": "IBM Data Science Professional Certificate (Coursera)",
+  "id": 1
+ },
+ "projects": [
+  {
+   "title": "IncidentPilot",
+   "description": "Multi-Agent Incident Diagnosis SaaS. Multi-tenant SaaS that diagnoses production incidents: a LangGraph supervisor orchestrates Triage, Logs, Metrics and Knowledge agents, with human approval for remediation plans, per-organisation integrations and Fernet-encrypted credentials. Confidence is capped and abstention enforced on weak evidence.",
+   "measured": "Measured (live, Groq openai/gpt-oss-120b, n=6, 11 Nov 2026): semantic top-1 5/5, abstention 1/1, evidence grounding 1.0, 0 unsafe actions; 220 backend tests pass.",
+   "live_url": "https://incidentpilot-ten.vercel.app/",
+   "github_url": "https://github.com/Gautam825406/incidentpilot",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangGraph",
+    "Groq API",
+    "PostgreSQL",
+    "React",
+    "TypeScript",
+    "Pytest",
+    "Docker"
+   ],
+   "sort_order": 0,
+   "id": 1
+  },
+  {
+   "title": "RegLens",
+   "description": "Grounded GraphRAG for Contract Intelligence. Citation-grounded question answering over contracts using hybrid retrieval with a knowledge graph, conflict detection, an obligation register and evidence packs; abstains when evidence is insufficient. Deployed live on Render and Vercel with Neon PostgreSQL.",
+   "measured": "Measured (48-case golden evaluation, 11 Nov 2026): recall@5 0.897, faithfulness 0.974, correct abstention 9/9; 13 backend tests pass.",
+   "live_url": "https://reglens-chi.vercel.app/",
+   "github_url": "https://github.com/Gautam825406/reglens",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "GraphRAG",
+    "Hybrid Retrieval",
+    "Groq API",
+    "PostgreSQL",
+    "React",
+    "TypeScript",
+    "Pytest"
+   ],
+   "sort_order": 1,
+   "id": 2
+  },
+  {
+   "title": "QueryPilot",
+   "description": "Text-to-SQL Agent. Natural-language to SQL agent with a LangGraph planner, sqlglot-based query validation and safety guardrails (SELECT-only, schema, PII, limits) that block unsafe queries before execution; self-correction max 3 attempts.",
+   "measured": "Measured (50 cases, 11 Nov 2026): execution accuracy 100% (50/50), unsafe queries blocked 11/11; 56 backend tests pass.",
+   "live_url": "https://querypilot-chi.vercel.app/",
+   "github_url": "https://github.com/Gautam825406/querypilot",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangGraph",
+    "sqlglot",
+    "DuckDB",
+    "PostgreSQL",
+    "React",
+    "Pytest"
+   ],
+   "sort_order": 2,
+   "id": 3
+  },
+  {
+   "title": "CodeSentry",
+   "description": "AST-Aware AI Code Review. Abstract syntax tree (tree-sitter) and call-graph analysis surface CWE/OWASP-mapped security and correctness findings with cited evidence and validated patches, plus CI gating on high-severity issues.",
+   "measured": "",
+   "live_url": "https://codesentry-one.vercel.app/",
+   "github_url": "https://github.com/Gautam825406/codesentry",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangGraph",
+    "tree-sitter",
+    "Static Analysis",
+    "GitHub Checks",
+    "CI/CD"
+   ],
+   "sort_order": 3,
+   "id": 4
+  },
+  {
+   "title": "U++ Academy",
+   "description": "Live Tuition & Coaching Platform (Classes 6-12). Role-based dashboards, batches, lectures, tests with server-side scoring, fees/receipts, Cashfree pay-and-enrol for real students.",
+   "measured": "",
+   "live_url": "https://u-academy-zeta.vercel.app/",
+   "github_url": "https://github.com/Gautam825406/u-academy",
+   "stack": [
+    "Next.js",
+    "TypeScript",
+    "Supabase",
+    "PostgreSQL",
+    "Cashfree"
+   ],
+   "sort_order": 4,
+   "id": 5
+  },
+  {
+   "title": "ContentForge AI",
+   "description": "LangGraph blog generation — topics/transcripts to structured articles.",
+   "measured": "",
+   "live_url": "",
+   "github_url": "https://github.com/Gautam825406/ContentForge-AI",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangGraph",
+    "LangChain",
+    "Pydantic",
+    "React",
+    "Pytest"
+   ],
+   "sort_order": 5,
+   "id": 6
+  },
+  {
+   "title": "ResearchMind",
+   "description": "Multi-stage web research agent (Tavily tool calling).",
+   "measured": "",
+   "live_url": "",
+   "github_url": "https://github.com/Gautam825406/ResearchMind",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangChain",
+    "Groq",
+    "Tavily",
+    "BeautifulSoup",
+    "React",
+    "Pytest"
+   ],
+   "sort_order": 6,
+   "id": 7
+  },
+  {
+   "title": "ResumeForge AI",
+   "description": "ATS resume optimisation, 7-factor matching, structured outputs, PDF/DOCX export.",
+   "measured": "",
+   "live_url": "",
+   "github_url": "https://github.com/Gautam825406/ResumeForge-AI",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "LangChain",
+    "OpenAI",
+    "React",
+    "TypeScript",
+    "Docker"
+   ],
+   "sort_order": 7,
+   "id": 8
+  },
+  {
+   "title": "PDF RAG Chatbot",
+   "description": "FAISS semantic search over PDFs.",
+   "measured": "",
+   "live_url": "",
+   "github_url": "https://github.com/Gautam825406/document_Analysis_using_AI",
+   "stack": [
+    "Python",
+    "FastAPI",
+    "Streamlit",
+    "Sentence Transformers",
+    "FAISS",
+    "Groq",
+    "PyMuPDF"
+   ],
+   "sort_order": 8,
+   "id": 9
+  }
+ ],
+ "skills": [
+  {
+   "category": "Programming",
+   "items": [
+    "Python",
+    "SQL",
+    "JavaScript",
+    "C++"
+   ]
+  },
+  {
+   "category": "Generative AI & Agents",
+   "items": [
+    "LLMs",
+    "LangChain",
+    "LangGraph",
+    "Groq API",
+    "OpenAI",
+    "Gemini",
+    "Ollama",
+    "Prompt Engineering",
+    "Structured Outputs",
+    "Tool Calling",
+    "Multi-Agent Systems"
+   ]
+  },
+  {
+   "category": "RAG & Retrieval",
+   "items": [
+    "RAG",
+    "GraphRAG",
+    "Embeddings",
+    "Hugging Face",
+    "Sentence Transformers",
+    "Vector Search",
+    "FAISS",
+    "Document Chunking"
+   ]
+  },
+  {
+   "category": "Backend & Data",
+   "items": [
+    "FastAPI",
+    "REST APIs",
+    "Pydantic",
+    "PostgreSQL",
+    "Supabase",
+    "MySQL",
+    "Asynchronous Python",
+    "Docker"
+   ]
+  },
+  {
+   "category": "ML, Evaluation & Tools",
+   "items": [
+    "Scikit-learn",
+    "Pandas",
+    "NumPy",
+    "LLM Evaluation",
+    "Model Evaluation",
+    "Pytest",
+    "Git",
+    "GitHub",
+    "Streamlit",
+    "React",
+    "TypeScript"
+   ]
+  }
+ ],
+ "experience": [
+  {
+   "role": "AI/ML Intern",
+   "company": "Physics Wallah (PW)",
+   "location": "Bengaluru, Karnataka, India",
+   "period": "Nov 2026 - Present",
+   "bullets": [
+    "Build and improve internal AI tools as part of the AI/ML engineering team in Bengaluru.",
+    "Run live testing and evaluation of AI-assisted workflows, checking response quality, correctness and failure cases before release.",
+    "Focus on response quality, guardrails and abstention on weak evidence, so AI outputs stay correct and reliable for users."
+   ]
+  }
+ ]
+}

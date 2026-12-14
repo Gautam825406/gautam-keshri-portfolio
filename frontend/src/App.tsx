@@ -1,38 +1,7 @@
 import { useEffect, useState } from "react";
 import type React from "react";
-import { api, adminKey, setAdminKey, RESUME_URL, PHOTO_URL } from "./api";
-import type { Experience, Profile, Project, SkillGroup } from "./types";
-
-function usePortfolio() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [skills, setSkills] = useState<SkillGroup[]>([]);
-  const [experience, setExperience] = useState<Experience[]>([]);
-  const [error, setError] = useState("");
-
-  const load = async () => {
-    try {
-      const [p, pr, s, ex] = await Promise.all([
-        api.getProfile(),
-        api.getProjects(),
-        api.getSkills(),
-        api.getExperience(),
-      ]);
-      setProfile(p);
-      setProjects(pr);
-      setSkills(s);
-      setExperience(ex);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load portfolio");
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  return { profile, projects, skills, experience, error, reload: load };
-}
+import { content, RESUME_URL, PHOTO_URL } from "./content";
+import type { Project } from "./types";
 
 /** Splits "Measured (context): a, b; c." into a caption and metric chips. Falls back to raw text. */
 function parseMeasured(text: string): { context: string; metrics: string[] } | null {
@@ -53,9 +22,8 @@ function splitDescription(text: string): { tagline: string; body: string } {
 }
 
 /** Adds the "in" class to .reveal elements as they scroll into view. */
-function useReveal(ready: boolean) {
+function useReveal() {
   useEffect(() => {
-    if (!ready) return;
     const els = document.querySelectorAll<HTMLElement>(".reveal:not(.in)");
     if (!("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("in"));
@@ -74,7 +42,7 @@ function useReveal(ready: boolean) {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [ready]);
+  }, []);
 }
 
 /** Spotlight that follows the cursor across a card. */
@@ -111,38 +79,71 @@ const MailIcon = () => (
   </svg>
 );
 
+const MAX_METRICS = 3;
+const MAX_TAGS = 5;
+
 function ProjectCard({ p, index, featured }: { p: Project; index: number; featured: boolean }) {
   const { tagline, body } = splitDescription(p.description);
   const measured = p.measured ? parseMeasured(p.measured) : null;
+  const [open, setOpen] = useState(false);
+  const extraTags = p.stack.length - MAX_TAGS;
+
+  if (!featured) {
+    return (
+      <article className="pcard compact reveal" onMouseMove={spotlight}>
+        <div className="pcard-head">
+          <h3>{p.title}</h3>
+          {p.live_url ? <span className="live-badge"><i />Live</span> : null}
+        </div>
+        <p className="pcard-body clamp">{tagline || body}</p>
+        <div className="pcard-links">
+          {p.live_url ? (
+            <a className="text-link" href={p.live_url} target="_blank" rel="noreferrer">Live <ArrowIcon /></a>
+          ) : null}
+          {p.github_url ? (
+            <a className="text-link" href={p.github_url} target="_blank" rel="noreferrer"><GithubIcon /> Source</a>
+          ) : null}
+        </div>
+      </article>
+    );
+  }
+
   return (
-    <article className={`pcard reveal${featured ? " featured" : ""}`} onMouseMove={spotlight}>
+    <article className="pcard featured reveal" onMouseMove={spotlight}>
       <div className="pcard-head">
         <span className="pcard-index">{String(index + 1).padStart(2, "0")}</span>
         {p.live_url ? <span className="live-badge"><i />Live</span> : null}
       </div>
       <h3>{p.title}</h3>
-      {tagline ? <p className="pcard-tagline">{tagline}</p> : null}
-      {body ? <p className="pcard-body">{body}</p> : null}
+      <p className="pcard-tagline">{tagline || body}</p>
 
-      {p.measured ? (
-        measured ? (
-          <div className="metrics">
-            <div className="metrics-label">Measured · {measured.context}</div>
-            <div className="metric-chips">
-              {measured.metrics.map((m) => (
-                <span key={m} className="metric">{m}</span>
-              ))}
+      {measured ? (
+        <div className="metric-chips">
+          {measured.metrics.slice(0, MAX_METRICS).map((m) => (
+            <span key={m} className="metric">{m}</span>
+          ))}
+        </div>
+      ) : null}
+
+      {tagline && body ? (
+        <>
+          {open ? (
+            <div className="pcard-more">
+              <p className="pcard-body">{body}</p>
+              {p.measured ? <p className="metric-raw">{p.measured}</p> : null}
             </div>
-          </div>
-        ) : (
-          <div className="metrics"><div className="metric-raw">{p.measured}</div></div>
-        )
+          ) : null}
+          <button type="button" className="details-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            {open ? "Hide details" : "Details"} <span className={`chev${open ? " up" : ""}`} aria-hidden="true">⌄</span>
+          </button>
+        </>
       ) : null}
 
       <div className="tags">
-        {p.stack.map((t) => (
+        {p.stack.slice(0, open ? undefined : MAX_TAGS).map((t) => (
           <span key={t} className="tag">{t}</span>
         ))}
+        {!open && extraTags > 0 ? <span className="tag tag-more">+{extraTags}</span> : null}
       </div>
       <div className="pcard-links">
         {p.live_url ? (
@@ -157,7 +158,7 @@ function ProjectCard({ p, index, featured }: { p: Project; index: number; featur
 }
 
 function PublicPage() {
-  const { profile, projects, skills, experience, error } = usePortfolio();
+  const { profile, projects, skills, experience } = content;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -172,7 +173,7 @@ function PublicPage() {
       window.removeEventListener("resize", onResize);
     };
   }, [menuOpen]);
-  useReveal(!!profile);
+  useReveal();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -181,23 +182,11 @@ function PublicPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (error)
-    return (
-      <div className="state-screen">
-        <p className="error">{error} — is the backend running on :8000?</p>
-      </div>
-    );
-  if (!profile)
-    return (
-      <div className="state-screen">
-        <div className="loader" aria-label="Loading" />
-      </div>
-    );
 
   const firstName = profile.name.split(" ")[0];
   const initials = profile.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const featured = projects.slice(0, 5);
-  const more = projects.slice(5);
+  const featured = projects.slice(0, 4);
+  const more = projects.slice(featured.length);
   const liveCount = projects.filter((p) => p.live_url).length;
   const measuredProjects = projects.filter((p) => p.measured && parseMeasured(p.measured));
   const toolCount = new Set(skills.flatMap((g) => g.items)).size;
@@ -493,190 +482,11 @@ function PublicPage() {
 
       <footer className="footer wrap">
         <span>© {new Date().getFullYear()} {profile.name} · {profile.location}</span>
-        <a href="/admin">Admin</a>
       </footer>
     </div>
   );
 }
 
-const EMPTY_PROJECT: Omit<Project, "id"> = {
-  title: "", description: "", measured: "", live_url: "", github_url: "", stack: [], sort_order: 0,
-};
-
-function AdminPage() {
-  const { profile, projects, skills, experience, reload } = usePortfolio();
-  const [xpForm, setXpForm] = useState<Experience[] | null>(null);
-
-  useEffect(() => {
-    if (profile && !xpForm) setXpForm(experience.map((e) => ({ ...e, bullets: [...e.bullets] })));
-  }, [profile, experience, xpForm]);
-
-  const updateXp = (i: number, patch: Partial<Experience>) =>
-    setXpForm((xs) => (xs ? xs.map((x, j) => (j === i ? { ...x, ...patch } : x)) : xs));
-  const [key, setKey] = useState(adminKey());
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [editing, setEditing] = useState<(Omit<Project, "id"> & { id?: number }) | null>(null);
-  const [profileForm, setProfileForm] = useState<Omit<Profile, "id"> | null>(null);
-  const [skillText, setSkillText] = useState("");
-
-  useEffect(() => {
-    if (profile && !profileForm) {
-      const { id: _id, ...rest } = profile;
-      setProfileForm(rest);
-    }
-  }, [profile, profileForm]);
-
-  useEffect(() => {
-    if (skills.length) {
-      setSkillText(skills.map((g) => `${g.category}: ${g.items.join(", ")}`).join("\n"));
-    }
-  }, [skills]);
-
-  const saveKey = () => {
-    setAdminKey(key);
-    setMessage("Admin key saved in this browser tab only (sessionStorage). It is never stored on the server.");
-  };
-
-  const parseSkills = (): SkillGroup[] =>
-    skillText
-      .split("\n")
-      .map((line) => {
-        const [category, rest] = line.split(":");
-        return { category: (category || "").trim(), items: (rest || "").split(",").map((s) => s.trim()).filter(Boolean) };
-      })
-      .filter((g) => g.category);
-
-  const run = async (fn: () => Promise<unknown>, ok: string) => {
-    setError("");
-    setMessage("");
-    try {
-      await fn();
-      setMessage(ok);
-      await reload();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed — check the admin key (401 means wrong key).");
-    }
-  };
-
-  if (!profile)
-    return (
-      <div className="state-screen">
-        <div className="loader" aria-label="Loading" />
-      </div>
-    );
-
-  return (
-    <div className="admin-box">
-      <div className="admin-header">
-        <div>
-          <span className="eyebrow">Dashboard</span>
-          <h1>Portfolio Admin</h1>
-          <p>Changes here update the live site immediately — no rebuild needed.</p>
-        </div>
-        <a className="btn btn-sm ghost" href="/">← Public site</a>
-      </div>
-
-      <label>Admin key</label>
-      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="X-Admin-Key (from backend .env ADMIN_KEY)" />
-      <button className="btn" onClick={saveKey}>Save key in this browser</button>
-      <p className="notice">The key is kept only in this tab&apos;s sessionStorage. Wrong key → the API returns 401 on save.</p>
-      {message ? <p className="notice">{message}</p> : null}
-      {error ? <p className="error">{error}</p> : null}
-
-      <h2>Projects</h2>
-      {projects.map((p) => (
-        <div key={p.id} className="admin-card">
-          <h3>{p.title}</h3>
-          <p>{p.description}</p>
-          <button className="btn small" onClick={() => setEditing({ ...p })}>Edit</button>{" "}
-          <button className="btn small danger" onClick={() => run(() => api.deleteProject(p.id), `Deleted ${p.title}.`)}>Delete</button>
-        </div>
-      ))}
-      <button className="btn ghost" onClick={() => setEditing({ ...EMPTY_PROJECT, sort_order: projects.length })}>+ Add project</button>
-
-      {editing ? (
-        <div className="admin-card">
-          <h3>{editing.id ? `Edit: ${editing.title}` : "New project"}</h3>
-          <label>Title</label>
-          <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
-          <label>Description</label>
-          <textarea value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
-          <label>Measured eval line (leave blank if none — never invent numbers)</label>
-          <textarea value={editing.measured} onChange={(e) => setEditing({ ...editing, measured: e.target.value })} />
-          <label>Live URL</label>
-          <input value={editing.live_url} onChange={(e) => setEditing({ ...editing, live_url: e.target.value })} />
-          <label>GitHub URL</label>
-          <input value={editing.github_url} onChange={(e) => setEditing({ ...editing, github_url: e.target.value })} />
-          <label>Stack (comma-separated)</label>
-          <input value={editing.stack.join(", ")} onChange={(e) => setEditing({ ...editing, stack: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
-          <label>Sort order</label>
-          <input type="number" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} />
-          <button className="btn" onClick={() => run(
-            async () => {
-              if (editing.id) await api.updateProject(editing.id, editing);
-              else await api.createProject(editing);
-              setEditing(null);
-            },
-            "Project saved.",
-          )}>Save project</button>{" "}
-          <button className="btn ghost" onClick={() => setEditing(null)}>Cancel</button>
-        </div>
-      ) : null}
-
-      <h2>Experience</h2>
-      {xpForm ? (
-        <>
-          {xpForm.map((x, i) => (
-            <div key={i} className="admin-card">
-              <div className="admin-row">
-                <div><label>Role</label><input value={x.role} onChange={(e) => updateXp(i, { role: e.target.value })} /></div>
-                <div><label>Company</label><input value={x.company} onChange={(e) => updateXp(i, { company: e.target.value })} /></div>
-              </div>
-              <div className="admin-row">
-                <div><label>Location</label><input value={x.location} onChange={(e) => updateXp(i, { location: e.target.value })} /></div>
-                <div><label>Period (include “Present” for a current role)</label><input value={x.period} onChange={(e) => updateXp(i, { period: e.target.value })} placeholder="Nov 2026 - Present" /></div>
-              </div>
-              <label>Bullet points (one per line)</label>
-              <textarea value={x.bullets.join("\n")} onChange={(e) => updateXp(i, { bullets: e.target.value.split("\n") })} />
-              <button className="btn small danger" onClick={() => setXpForm(xpForm.filter((_, j) => j !== i))}>Remove</button>
-            </div>
-          ))}
-          <button className="btn ghost" onClick={() => setXpForm([...xpForm, { role: "", company: "", location: "", period: "", bullets: [] }])}>+ Add experience</button>{" "}
-          <button className="btn" onClick={() => run(() => api.updateExperience(xpForm), "Experience saved.")}>Save experience</button>
-        </>
-      ) : null}
-
-      <h2>Profile</h2>
-      {profileForm ? (
-        <div className="admin-card">
-          {(["name", "title", "location", "email", "linkedin", "github"] as const).map((f) => (
-            <div key={f}>
-              <label>{f}</label>
-              <input value={profileForm[f]} onChange={(e) => setProfileForm({ ...profileForm, [f]: e.target.value })} />
-            </div>
-          ))}
-          <label>Summary</label>
-          <textarea value={profileForm.summary} onChange={(e) => setProfileForm({ ...profileForm, summary: e.target.value })} />
-          <label>Education</label>
-          <input value={profileForm.education} onChange={(e) => setProfileForm({ ...profileForm, education: e.target.value })} />
-          <label>Certification</label>
-          <input value={profileForm.certification} onChange={(e) => setProfileForm({ ...profileForm, certification: e.target.value })} />
-          <button className="btn" onClick={() => run(() => api.updateProfile(profileForm), "Profile saved.")}>Save profile</button>
-        </div>
-      ) : null}
-
-      <h2>Skills</h2>
-      <div className="admin-card">
-        <label>One group per line — “Category: item, item, item”</label>
-        <textarea value={skillText} onChange={(e) => setSkillText(e.target.value)} style={{ minHeight: 140 }} />
-        <button className="btn" onClick={() => run(() => api.updateSkills(parseSkills()), "Skills saved.")}>Save skills</button>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
-  const isAdmin = window.location.pathname.startsWith("/admin");
-  return isAdmin ? <AdminPage /> : <PublicPage />;
+  return <PublicPage />;
 }
