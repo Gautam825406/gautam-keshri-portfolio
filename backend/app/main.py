@@ -1,8 +1,9 @@
 """Portfolio API — FastAPI + SQLite. REST only, no frontend code here.
 
-Public (no key):  GET /api/health, /api/profile, /api/projects, /api/skills
+Public (no key):  GET /api/health, /api/profile, /api/projects, /api/skills,
+/api/experience
 Admin (header X-Admin-Key): PUT /api/profile, POST/PUT/DELETE /api/projects,
-PUT /api/skills. Wrong or missing key -> 401.
+PUT /api/skills, PUT /api/experience. Wrong or missing key -> 401.
 """
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -120,6 +121,31 @@ def delete_project(project_id: int, db: Session = Depends(get_db)):
     db.delete(p)
     db.commit()
     return {"deleted": project_id}
+
+
+@app.get("/api/experience", response_model=list[schemas.ExperienceItem])
+def list_experience(db: Session = Depends(get_db)):
+    rows = db.query(models.Experience).order_by(models.Experience.sort_order, models.Experience.id).all()
+    return [
+        schemas.ExperienceItem(role=r.role, company=r.company, location=r.location, period=r.period, bullets=r.bullets)
+        for r in rows
+    ]
+
+
+@app.put("/api/experience", response_model=list[schemas.ExperienceItem], dependencies=[Depends(require_admin)])
+def replace_experience(data: schemas.ExperienceIn, db: Session = Depends(get_db)):
+    db.query(models.Experience).delete()
+    for i, item in enumerate(data.items):
+        if not item.role.strip():
+            continue
+        e = models.Experience(
+            role=item.role.strip(), company=item.company.strip(), location=item.location.strip(),
+            period=item.period.strip(), sort_order=i,
+        )
+        e.bullets = [b.strip() for b in item.bullets if b.strip()]
+        db.add(e)
+    db.commit()
+    return list_experience(db)
 
 
 @app.get("/api/skills", response_model=list[schemas.SkillGroup])

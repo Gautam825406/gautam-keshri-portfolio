@@ -1,8 +1,12 @@
 """Smoke tests for the portfolio API: seeding, public reads, admin 401, CRUD."""
 
 import os
+import tempfile
 
 os.environ["ADMIN_KEY"] = "test-key"
+# Use a throwaway database so tests never touch the real portfolio.db.
+_tmp = tempfile.mkdtemp(prefix="portfolio-test-")
+os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(_tmp, "test.db").replace("\\", "/")
 
 from fastapi.testclient import TestClient
 
@@ -37,13 +41,36 @@ def test_profile():
 def test_skills():
     r = client.get("/api/skills")
     assert r.status_code == 200
-    assert any(g["category"] == "Generative AI" for g in r.json())
+    assert any(g["category"] == "Generative AI & Agents" for g in r.json())
+
+
+def test_seeded_experience():
+    r = client.get("/api/experience")
+    assert r.status_code == 200
+    items = r.json()
+    assert items[0]["company"] == "Physics Wallah (PW)"
+    assert items[0]["period"] == "Nov 2026 - Present"
+    assert len(items[0]["bullets"]) == 3
+
+
+def test_experience_replace_with_key():
+    original = client.get("/api/experience").json()
+    r = client.put(
+        "/api/experience",
+        json={"items": [{"role": "Engineer", "company": "Acme", "bullets": ["a", " ", "b"]}, {"role": "  "}]},
+        headers=KEY,
+    )
+    assert r.status_code == 200
+    assert r.json() == [{"role": "Engineer", "company": "Acme", "location": "", "period": "", "bullets": ["a", "b"]}]
+    assert client.put("/api/experience", json={"items": original}, headers=KEY).status_code == 200
+    assert client.get("/api/experience").json() == original
 
 
 def test_admin_requires_key():
     assert client.post("/api/projects", json={"title": "Nope"}).status_code == 401
     assert client.put("/api/profile", json={"name": "Nope"}).status_code == 401
     assert client.put("/api/skills", json={"groups": []}).status_code == 401
+    assert client.put("/api/experience", json={"items": []}).status_code == 401
     assert client.delete("/api/projects/1").status_code == 401
 
 

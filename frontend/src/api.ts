@@ -1,4 +1,9 @@
-import type { Profile, Project, SkillGroup } from "./types";
+import type { Experience, Profile, Project, SkillGroup } from "./types";
+
+/** Resume PDF, served from frontend/public. Replace that file to update it. */
+export const RESUME_URL = "/Gautam_Keshri_Resume.pdf";
+/** Profile photo, served from frontend/public. Replace that file to update it. */
+export const PHOTO_URL = "/gautam-keshri.jpg";
 
 // Same-origin by default: Vite proxies /api in dev, nginx proxies /api in
 // Docker. Set VITE_API_URL only if the API lives on another origin.
@@ -29,6 +34,13 @@ export const api = {
   getProfile: () => req<Profile>("/api/profile"),
   getProjects: () => req<Project[]>("/api/projects"),
   getSkills: () => req<SkillGroup[]>("/api/skills"),
+  getExperience: () => req<Experience[]>("/api/experience"),
+  updateExperience: (items: Experience[]) =>
+    req<Experience[]>("/api/experience", {
+      method: "PUT",
+      headers: { "X-Admin-Key": adminKey() },
+      body: JSON.stringify({ items }),
+    }),
   updateProfile: (data: Omit<Profile, "id">) =>
     req<Profile>("/api/profile", {
       method: "PUT",
